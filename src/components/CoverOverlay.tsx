@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { LUXURY_EASE } from '../utils/motion';
 import { GoldenFloralLightFlow, WAX_SEAL_CLIP_POLYGON } from './GoldenFloralLightFlow';
@@ -12,6 +12,11 @@ interface CoverOverlayProps {
 type CoverPhase = 'idle' | 'illuminating' | 'unfolding';
 
 const FLAP_EASE = [0.28, 0.05, 0.25, 1] as const;
+const PREDECODE_ASSETS = [
+  '/images/envelope-open-base.jpg?v=geo-v1',
+  '/images/envelope-emblem-gold.png?v=geo-v1',
+  '/images/envelope-floral-gold.png?v=geo-v1',
+] as const;
 
 export function CoverOverlay({
   onStartOpening,
@@ -19,9 +24,38 @@ export function CoverOverlay({
   onFinish,
 }: CoverOverlayProps) {
   const [phase, setPhase] = useState<CoverPhase>('idle');
-  const flapSheenId = `flap-edge-sheen-${useId().replace(/:/g, '')}`;
+  const [isDesktopBackdrop, setIsDesktopBackdrop] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+      return false;
+    }
+    return window.matchMedia('(min-width: 768px)').matches;
+  });
   const shouldReduceMotion = useReducedMotion();
   const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    // Pre-decode envelope & golden relief textures so tap & Act 3 flap lift have zero decode hitch on iOS
+    PREDECODE_ASSETS.forEach((src) => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      if (typeof img.decode === 'function') {
+        void img.decode().catch(() => {});
+      }
+    });
+
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      const mq = window.matchMedia('(min-width: 768px)');
+      const onChange = (event: MediaQueryListEvent) => {
+        setIsDesktopBackdrop(event.matches);
+      };
+      setIsDesktopBackdrop(mq.matches);
+      mq.addEventListener('change', onChange);
+      return () => {
+        mq.removeEventListener('change', onChange);
+      };
+    }
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -84,31 +118,25 @@ export function CoverOverlay({
           'linear-gradient(180deg, #F0EADF 0%, #ECE5D7 22%, #E8E0D0 52%, #E3D9C6 82%, #DDD2BD 100%)',
       }}
     >
-      {/* ENVELOPE LAYER (Dissolves directly into the coastal Nikah page while top flap opens) */}
-      <motion.div
-        initial={{ scale: 1 }}
-        animate={
-          isUnfolding && !shouldReduceMotion
-            ? {
-                scale: 1.025,
-                transition: { delay: 0.12, duration: 0.88, ease: LUXURY_EASE },
-              }
-            : { scale: 1 }
-        }
-        className="absolute inset-0 z-20 flex items-center justify-center"
-      >
-          {/* Widescreen ambient blurred geometric parchment backdrop filling edge-to-edge on desktop */}
-          <img
-            src="/images/envelope-cover.jpg?v=geo-v1"
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none hidden md:block fixed inset-0 z-0 h-full w-full object-cover scale-110 blur-2xl opacity-55 saturate-110"
-            draggable={false}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none hidden md:block fixed inset-0 z-0 bg-[#EFE9DC]/35"
-          />
+      {/* ENVELOPE LAYER (Pure GPU opacity dissolve directly into the Hero page while top flap opens) */}
+      <div className="absolute inset-0 z-20 flex items-center justify-center">
+          {/* Widescreen ambient blurred geometric parchment backdrop filling edge-to-edge on desktop only */}
+          {isDesktopBackdrop && (
+            <>
+              <img
+                src="/images/envelope-cover.jpg?v=geo-v1"
+                alt=""
+                aria-hidden="true"
+                decoding="async"
+                className="pointer-events-none fixed inset-0 z-0 h-full w-full object-cover scale-110 blur-2xl opacity-55 saturate-110"
+                draggable={false}
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none fixed inset-0 z-0 bg-[#EFE9DC]/35"
+              />
+            </>
+          )}
 
           {/* Full-Height Pixel-Exact Center Envelope Stage (576x1024, 9:16) */}
           <div
@@ -118,7 +146,13 @@ export function CoverOverlay({
               width: 'calc(100dvh * 576 / 1024)',
             }}
           >
-            <div className="relative h-full w-full" style={{ transformStyle: 'preserve-3d' }}>
+            <div
+              className="relative h-full w-full"
+              style={{
+                transformStyle: 'preserve-3d',
+                WebkitTransformStyle: 'preserve-3d',
+              }}
+            >
               {/* Soft Pearlescent Champagne-Ivory Interior Paper Surface */}
               <div
                 aria-hidden="true"
@@ -133,7 +167,7 @@ export function CoverOverlay({
               {!isUnfolding && (
                 <div
                   onClick={handleTriggerOpen}
-                  className={`group absolute inset-0 z-20 overflow-hidden ${
+                  className={`group absolute inset-0 z-20 overflow-hidden touch-manipulation [-webkit-tap-highlight-color:transparent] ${
                     isBusy ? 'cursor-default' : 'cursor-pointer'
                   }`}
                 >
@@ -187,7 +221,7 @@ export function CoverOverlay({
                       handleTriggerOpen();
                     }}
                     aria-label="Open Nikah Invitation — Tap A and S Wax Seal"
-                    className="absolute top-[50.15%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[27.2%] w-[48.4%] rounded-full transition-shadow duration-300 hover:shadow-[0_0_28px_rgba(231,202,120,0.65)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89F45] cursor-pointer disabled:cursor-default"
+                    className="absolute top-[50.15%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[27.2%] w-[48.4%] rounded-full touch-manipulation [-webkit-tap-highlight-color:transparent] transition-shadow duration-300 hover:shadow-[0_0_28px_rgba(231,202,120,0.65)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C89F45] cursor-pointer disabled:cursor-default"
                   />
                 </div>
               )}
@@ -276,17 +310,17 @@ export function CoverOverlay({
                     style={{
                       transformOrigin: 'top center',
                       transformStyle: 'preserve-3d',
+                      WebkitTransformStyle: 'preserve-3d',
                       willChange: 'transform',
                     }}
                     className="pointer-events-none absolute inset-0 z-35"
                   >
-                    {/* Front Face: Geometric Top V-Flap + Exact circular gold A & S Medallion */}
+                    {/* Front Face: Geometric Top V-Flap + Exact circular gold A & S Medallion (no drop-shadow filter so iOS stays in 3D GPU layer) */}
                     <div
                       className="absolute inset-0"
                       style={{
                         backfaceVisibility: 'hidden',
                         WebkitBackfaceVisibility: 'hidden',
-                        filter: 'drop-shadow(0 12px 24px rgba(107, 86, 62, 0.22))',
                       }}
                     >
                       <div
@@ -323,27 +357,20 @@ export function CoverOverlay({
                           transition={{ duration: 0.68, ease: FLAP_EASE }}
                           className="pointer-events-none absolute inset-0 h-full w-full"
                           fill="none"
-                          style={{ mixBlendMode: 'screen' }}
                         >
-                          <defs>
-                            <filter id={flapSheenId} x="-25%" y="-25%" width="150%" height="150%">
-                              <feGaussianBlur stdDeviation="5.5" />
-                            </filter>
-                          </defs>
-                          <g filter={`url(#${flapSheenId})`}>
-                            <path
-                              d="M 16 16 L 218 395 M 560 16 L 358 395 M 218 395 A 137.5 137.5 0 1 0 358 395"
-                              stroke="#FFE99E"
-                              strokeWidth="12"
-                              strokeLinecap="round"
-                            />
-                          </g>
+                          <path
+                            d="M 16 16 L 218 395 M 560 16 L 358 395 M 218 395 A 137.5 137.5 0 1 0 358 395"
+                            stroke="#FFE99E"
+                            strokeWidth="12"
+                            strokeOpacity="0.34"
+                            strokeLinecap="round"
+                          />
                           <path
                             d="M 16 16 L 218 395 M 560 16 L 358 395 M 218 395 A 137.5 137.5 0 1 0 358 395"
                             stroke="#FFFDF0"
                             strokeWidth="2.8"
+                            strokeOpacity="0.85"
                             strokeLinecap="round"
-                            opacity="0.9"
                           />
                         </motion.svg>
                       )}
@@ -367,7 +394,7 @@ export function CoverOverlay({
               )}
             </div>
           </div>
-        </motion.div>
+        </div>
     </motion.div>
   );
 }

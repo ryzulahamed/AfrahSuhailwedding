@@ -12,6 +12,15 @@ interface HeroSectionProps {
 const HERO_ENGLISH_SIZE = 'clamp(1.12rem, 4.45vw, 1.52rem)';
 const HERO_TAMIL_SIZE = 'clamp(1.18rem, 4.7vw, 1.60rem)';
 
+function detectIOSWebKit(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return (
+    /iPad|iPhone|iPod/.test(ua) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  );
+}
+
 type SegmenterCtor = new (
   locale: string,
   options: { granularity: 'grapheme' }
@@ -109,6 +118,7 @@ function AnimatedHeroName({
 export function HeroSection({ isRevealed }: HeroSectionProps) {
   const hasResetOnRevealRef = useRef(false);
   const shouldReduceMotion = Boolean(useReducedMotion());
+  const isIOSWebKit = useMemo(() => detectIOSWebKit(), []);
   const filterUid = useId().replace(/:/g, '');
   const sharpenFilterId = `hero-arch-sharpen-${filterUid}`;
   const watermarkFilterId = `hero-wm-patch-${filterUid}`;
@@ -185,23 +195,25 @@ export function HeroSection({ isRevealed }: HeroSectionProps) {
       />
 
       <div className="fullpage-video-feather relative z-10 h-full w-full sm:w-[calc(100dvh*9/16)] sm:max-w-full overflow-hidden flex flex-col items-center justify-start text-center">
-        {/* Real-time GPU 8-neighbor unsharp-mask filter for crisp arch filigree & embroidery */}
-        <svg
-          aria-hidden="true"
-          className="pointer-events-none absolute h-0 w-0 overflow-hidden"
-        >
-          <defs>
-            <filter id={sharpenFilterId} colorInterpolationFilters="sRGB">
-              <feConvolveMatrix
-                order="3"
-                kernelMatrix="-0.06 -0.18 -0.06 -0.18 1.96 -0.18 -0.06 -0.18 -0.06"
-                preserveAlpha="true"
-              />
-            </filter>
-          </defs>
-        </svg>
+        {/* Real-time GPU 8-neighbor unsharp-mask filter (skipped on iOS WebKit to avoid CPU convolve lag) */}
+        {!isIOSWebKit && (
+          <svg
+            aria-hidden="true"
+            className="pointer-events-none absolute h-0 w-0 overflow-hidden"
+          >
+            <defs>
+              <filter id={sharpenFilterId} colorInterpolationFilters="sRGB">
+                <feConvolveMatrix
+                  order="3"
+                  kernelMatrix="-0.06 -0.18 -0.06 -0.18 1.96 -0.18 -0.06 -0.18 -0.06"
+                  preserveAlpha="true"
+                />
+              </filter>
+            </defs>
+          </svg>
+        )}
 
-        {/* Real-time GPU clone-patch removing the bottom-right sparkle watermark */}
+        {/* Real-time GPU clone-patch removing the bottom-right sparkle watermark on all devices */}
         <VideoWatermarkPatchFilter
           id={watermarkFilterId}
           x={0.83}
@@ -223,7 +235,9 @@ export function HeroSection({ isRevealed }: HeroSectionProps) {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
           style={{
-            filter: `url(#${sharpenFilterId}) url(#${watermarkFilterId}) contrast(1.04) saturate(1.06) brightness(1.01)`,
+            filter: isIOSWebKit
+              ? `url(#${watermarkFilterId}) contrast(1.06) saturate(1.08) brightness(1.01)`
+              : `url(#${sharpenFilterId}) url(#${watermarkFilterId}) contrast(1.04) saturate(1.06) brightness(1.01)`,
             transform: 'translateZ(0)',
           }}
         />

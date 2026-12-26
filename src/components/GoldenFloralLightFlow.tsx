@@ -144,30 +144,28 @@ const OUTER_BORDER_PATHS = [
 ] as const;
 
 /**
- * Pixel-exact 576x1024 golden light choreography synchronized 1:1 to the Islamic
- * geometric star-lattice & ornate gold A & S medallion envelope:
- *   Act 1 (0.00s - 1.53s): Softly smudged golden light traces the circular outer
- *                          rim of the ornate gold medallion for TWO full revolutions,
+ * iOS-Safari-optimized 576x1024 golden light choreography synchronized 1:1 to the
+ * Islamic geometric star-lattice & ornate gold A & S medallion envelope:
+ *   Act 1 (0.00s - 1.53s): Softly smudged golden light (tightly scoped 266x266 blur)
+ *                          traces the inner A & S monogram ring for TWO full revolutions,
  *                          illuminating the carved wreath & inner A & S in lockstep.
- *   Act 2 (1.52s - 3.95s): Golden light tracers launch off the medallion rim along
- *                          the 4 diagonal X-fold opening seams, horizontal braided
- *                          gold bands, Bismillah cartouche frame & outer gold borders,
- *                          paired with a feathered lattice reveal & star-node glints.
- *   Act 3 (3.95s+):        Dissolves smoothly as Top flap lifts open into the Hero.
+ *   Act 2 (1.52s - 3.95s): Pure-GPU radial-gradient ring mask reveals the molten-gold
+ *                          lattice shockwave, paired with layered translucent vector
+ *                          tracers (zero per-path SVG blurs) and gradient-halo sparkles.
+ *   Act 3 (3.95s+):        Dissolves smoothly as the hardware-accelerated Top flap lifts.
  */
 export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
   const uid = useId().replace(/:/g, '');
   const smudgeWideId = `tw-smudge-wide-${uid}`;
   const smudgeSoftId = `tw-smudge-soft-${uid}`;
-  const glowFilterId = `tw-glow-filter-${uid}`;
-  const richGoldFilterId = `tw-rich-gold-${uid}`;
-  const shockwaveCrestFilterId = `tw-crest-filter-${uid}`;
-  const maskFeatherId = `tw-mask-feather-${uid}`;
 
+  const waveBandGradId = `tw-wave-band-grad-${uid}`;
+  const subtleWakeGradId = `tw-subtle-wake-grad-${uid}`;
   const waveBandMaskId = `tw-wave-band-mask-${uid}`;
   const subtleWakeMaskId = `tw-subtle-wake-mask-${uid}`;
   const emblemSpotGradId = `tw-emblem-spot-grad-${uid}`;
   const emblemSweepMaskId = `tw-emblem-sweep-mask-${uid}`;
+  const sparkleHaloGradId = `tw-sparkle-halo-grad-${uid}`;
 
   const isUnfolding = phase === 'unfolding';
 
@@ -196,12 +194,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
         className="absolute top-[50.05%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[20%] w-[35%] rounded-full"
         style={{
           mixBlendMode: 'screen',
+          willChange: 'transform, opacity',
           background:
             'radial-gradient(circle, rgba(255, 248, 212, 0.62) 0%, rgba(244, 208, 108, 0.34) 48%, transparent 74%)',
         }}
       />
 
-      {/* Precision 576x1024 SVG: Act 1 Smudged 2x Circular Rim Orbit + Act 2 Traveling Lattice Shockwave */}
+      {/* Precision 576x1024 SVG: Act 1 Scoped Smudged 2x Orbit + Act 2 GPU Vector/Gradient Shockwave */}
       <svg
         viewBox="0 0 576 1024"
         preserveAspectRatio="none"
@@ -209,61 +208,27 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
         fill="none"
       >
         <defs>
-          {/* Purely smudged, softly diffused blur filters (NO crisp SourceGraphic merge) */}
-          <filter id={smudgeWideId} x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="12" />
+          {/* Tightly scoped 266x266 blur filters around the A & S medallion ONLY (~88% less pixel area on iOS) */}
+          <filter
+            id={smudgeWideId}
+            filterUnits="userSpaceOnUse"
+            x="155"
+            y="380"
+            width="266"
+            height="266"
+          >
+            <feGaussianBlur stdDeviation="9" />
           </filter>
 
-          <filter id={smudgeSoftId} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="6.5" />
-          </filter>
-
-          <filter id={glowFilterId} x="-35%" y="-35%" width="170%" height="170%">
-            <feGaussianBlur stdDeviation="4.5" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-
-          <filter id={richGoldFilterId} x="-15%" y="-15%" width="130%" height="130%">
-            <feColorMatrix
-              type="matrix"
-              values="
-                1.18 0    0    0  0.08
-                0    1.06 0    0  0.03
-                0    0    0.65 0 -0.05
-                0    0    0    1.45 0
-              "
-              result="vividGold"
-            />
-            <feGaussianBlur in="vividGold" stdDeviation="1.6" result="softHalo" />
-            <feMerge>
-              <feMergeNode in="softHalo" />
-              <feMergeNode in="vividGold" />
-            </feMerge>
-          </filter>
-
-          <filter id={shockwaveCrestFilterId} x="-25%" y="-25%" width="150%" height="150%">
-            <feColorMatrix
-              type="matrix"
-              values="
-                1.35 0    0    0  0.18
-                0    1.22 0    0  0.12
-                0    0    0.85 0  0.02
-                0    0    0    1.75 0
-              "
-              result="hotCore"
-            />
-            <feGaussianBlur in="hotCore" stdDeviation="4.5" result="blaze" />
-            <feMerge>
-              <feMergeNode in="blaze" />
-              <feMergeNode in="hotCore" />
-            </feMerge>
-          </filter>
-
-          <filter id={maskFeatherId} x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="24" />
+          <filter
+            id={smudgeSoftId}
+            filterUnits="userSpaceOnUse"
+            x="155"
+            y="380"
+            width="266"
+            height="266"
+          >
+            <feGaussianBlur stdDeviation="5" />
           </filter>
 
           {/* Soft feathered radial light spot for A & S revolving shimmer */}
@@ -272,6 +237,32 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
             <stop offset="55%" stopColor="#FFFFFF" stopOpacity="0.88" />
             <stop offset="85%" stopColor="#FFFFFF" stopOpacity="0.32" />
             <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Pure-GPU hollow feathered ring gradient replacing feGaussianBlur stdDeviation=24 inside mask */}
+          <radialGradient id={waveBandGradId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="64%" stopColor="#FFFFFF" stopOpacity="0.58" />
+            <stop offset="76%" stopColor="#FFFFFF" stopOpacity="1" />
+            <stop offset="88%" stopColor="#FFFFFF" stopOpacity="0.58" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Pure-GPU soft trailing afterglow disk gradient replacing mask blur */}
+          <radialGradient id={subtleWakeGradId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
+            <stop offset="66%" stopColor="#FFFFFF" stopOpacity="0.92" />
+            <stop offset="86%" stopColor="#FFFFFF" stopOpacity="0.45" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
+          </radialGradient>
+
+          {/* Shared soft golden halo behind every starlight glint (zero per-sparkle SVG blurs) */}
+          <radialGradient id={sparkleHaloGradId} cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#FFFDF2" stopOpacity="0.92" />
+            <stop offset="35%" stopColor="#FFE99E" stopOpacity="0.55" />
+            <stop offset="72%" stopColor="#F2CE68" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#F2CE68" stopOpacity="0" />
           </radialGradient>
 
           {/* Mask for inner A & S letter monogram: revolves clockwise TWICE (0 -> 720 deg) in 100% lockstep */}
@@ -284,52 +275,53 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                   rotate: 720,
                   transition: { duration: 1.53, ease: ORBIT_EASE },
                 }}
+                style={{ transformOrigin: '0px 0px' }}
               >
                 <ellipse cx="0" cy="36" rx="58" ry="48" fill={`url(#${emblemSpotGradId})`} />
               </motion.g>
             </g>
           </mask>
 
-          {/* Mask A: Traveling Hollow Ring Band (starts at 1.52s right after 2nd revolution) */}
+          {/* Mask A: GPU-scaled Traveling Hollow Ring Band (starts at 1.52s right after 2nd revolution) */}
           <mask id={waveBandMaskId} maskUnits="userSpaceOnUse" x="0" y="0" width="576" height="1024">
             <rect x="0" y="0" width="576" height="1024" fill="#000000" />
-            <motion.circle
-              cx="288"
-              cy="513.5"
-              fill="none"
-              stroke="#FFFFFF"
-              strokeWidth="92"
-              filter={`url(#${maskFeatherId})`}
-              initial={{ r: 136, opacity: 0 }}
-              animate={{
-                r: 620,
-                opacity: [0, 1, 1, 0],
-                transition: {
-                  r: { delay: 1.52, duration: 2.43, ease: WAVE_EASE },
-                  opacity: { delay: 1.52, duration: 2.43, times: [0, 0.06, 0.88, 1] },
-                },
-              }}
-            />
+            <g transform="translate(288 513.5)">
+              <motion.g
+                style={{ transformOrigin: '0px 0px' }}
+                initial={{ scale: 0.22, opacity: 0 }}
+                animate={{
+                  scale: 1.28,
+                  opacity: [0, 1, 1, 0],
+                  transition: {
+                    scale: { delay: 1.52, duration: 2.43, ease: WAVE_EASE },
+                    opacity: { delay: 1.52, duration: 2.43, times: [0, 0.06, 0.88, 1] },
+                  },
+                }}
+              >
+                <circle cx="0" cy="0" r="640" fill={`url(#${waveBandGradId})`} />
+              </motion.g>
+            </g>
           </mask>
 
-          {/* Mask B: Subtle Whisper-Soft Afterglow Wake trailing behind the moving ring */}
+          {/* Mask B: GPU-scaled Whisper-Soft Afterglow Wake trailing behind the moving ring */}
           <mask id={subtleWakeMaskId} maskUnits="userSpaceOnUse" x="0" y="0" width="576" height="1024">
             <rect x="0" y="0" width="576" height="1024" fill="#000000" />
-            <motion.circle
-              cx="288"
-              cy="513.5"
-              fill="#FFFFFF"
-              filter={`url(#${maskFeatherId})`}
-              initial={{ r: 96, opacity: 0 }}
-              animate={{
-                r: 590,
-                opacity: [0, 1, 1],
-                transition: {
-                  r: { delay: 1.52, duration: 2.43, ease: WAVE_EASE },
-                  opacity: { delay: 1.52, duration: 0.27 },
-                },
-              }}
-            />
+            <g transform="translate(288 513.5)">
+              <motion.g
+                style={{ transformOrigin: '0px 0px' }}
+                initial={{ scale: 0.16, opacity: 0 }}
+                animate={{
+                  scale: 1.15,
+                  opacity: [0, 1, 1],
+                  transition: {
+                    scale: { delay: 1.52, duration: 2.43, ease: WAVE_EASE },
+                    opacity: { delay: 1.52, duration: 0.27 },
+                  },
+                }}
+              >
+                <circle cx="0" cy="0" r="640" fill={`url(#${subtleWakeGradId})`} />
+              </motion.g>
+            </g>
           </mask>
         </defs>
 
@@ -337,90 +329,91 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
             ACT 1 (0.00s - 1.53s): SMUDGED GOLDEN LIGHT TRACING A & S MONOGRAM RING x2
            ================================================================= */}
         <g style={{ mixBlendMode: 'screen' }}>
-          {/* Layer 4: Full inner monogram ring soft smudge glow warming across Rev 1 & peaking Rev 2 */}
-          <motion.path
-            d={WAX_SEAL_EDGE_PATH}
-            stroke="#FFE896"
-            strokeWidth="14"
-            strokeLinecap="round"
-            filter={`url(#${smudgeWideId})`}
-            initial={{ opacity: 0 }}
-            animate={{
-              opacity: [0, 0.28, 0.62, 0.78, 0],
-              transition: {
-                duration: 1.7,
-                times: [0, 0.35, 0.7, 0.88, 1],
-                ease: ORBIT_EASE,
-              },
-            }}
-          />
+          {/* Single wide scoped blur pass: full inner monogram ring warming across Rev 1 & peaking Rev 2 */}
+          <g filter={`url(#${smudgeWideId})`}>
+            <motion.path
+              d={WAX_SEAL_EDGE_PATH}
+              stroke="#FFE896"
+              strokeWidth="14"
+              strokeLinecap="round"
+              initial={{ opacity: 0 }}
+              animate={{
+                opacity: [0, 0.28, 0.62, 0.78, 0],
+                transition: {
+                  duration: 1.7,
+                  times: [0, 0.35, 0.7, 0.88, 1],
+                  ease: ORBIT_EASE,
+                },
+              }}
+            />
+          </g>
 
-          {/* Layer 1: Wide smudged golden haze tail — 2 full revolutions (100 -> -100) */}
-          <motion.path
-            d={WAX_SEAL_EDGE_PATH}
-            pathLength={100}
-            stroke="#F5CC5C"
-            strokeWidth="18"
-            strokeLinecap="round"
-            strokeDasharray="44 56"
-            filter={`url(#${smudgeWideId})`}
-            initial={{ strokeDashoffset: 100, opacity: 0 }}
-            animate={{
-              strokeDashoffset: -100,
-              opacity: [0, 0.78, 0.88, 0.95, 0.15],
-              transition: {
-                strokeDashoffset: { duration: 1.53, ease: ORBIT_EASE },
-                opacity: { duration: 1.59, times: [0, 0.08, 0.5, 0.9, 1] },
-              },
-            }}
-          />
+          {/* Single soft scoped blur pass grouping all 3 orbiting comet arcs */}
+          <g filter={`url(#${smudgeSoftId})`}>
+            {/* Layer 1: Wide smudged golden haze tail — 2 full revolutions (100 -> -100) */}
+            <motion.path
+              d={WAX_SEAL_EDGE_PATH}
+              pathLength={100}
+              stroke="#F5CC5C"
+              strokeWidth="18"
+              strokeLinecap="round"
+              strokeDasharray="44 56"
+              initial={{ strokeDashoffset: 100, opacity: 0 }}
+              animate={{
+                strokeDashoffset: -100,
+                opacity: [0, 0.78, 0.88, 0.95, 0.15],
+                transition: {
+                  strokeDashoffset: { duration: 1.53, ease: ORBIT_EASE },
+                  opacity: { duration: 1.59, times: [0, 0.08, 0.5, 0.9, 1] },
+                },
+              }}
+            />
 
-          {/* Layer 2: Diffused mid-gold mist trail — 2 full revolutions */}
-          <motion.path
-            d={WAX_SEAL_EDGE_PATH}
-            pathLength={100}
-            stroke="#FFE99E"
-            strokeWidth="12"
-            strokeLinecap="round"
-            strokeDasharray="28 72"
-            filter={`url(#${smudgeSoftId})`}
-            initial={{ strokeDashoffset: 100, opacity: 0 }}
-            animate={{
-              strokeDashoffset: -100,
-              opacity: [0, 0.82, 0.92, 1, 0.1],
-              transition: {
-                strokeDashoffset: { duration: 1.53, ease: ORBIT_EASE },
-                opacity: { duration: 1.59, times: [0, 0.08, 0.5, 0.9, 1] },
-              },
-            }}
-          />
+            {/* Layer 2: Diffused mid-gold mist trail — 2 full revolutions */}
+            <motion.path
+              d={WAX_SEAL_EDGE_PATH}
+              pathLength={100}
+              stroke="#FFE99E"
+              strokeWidth="12"
+              strokeLinecap="round"
+              strokeDasharray="28 72"
+              initial={{ strokeDashoffset: 100, opacity: 0 }}
+              animate={{
+                strokeDashoffset: -100,
+                opacity: [0, 0.82, 0.92, 1, 0.1],
+                transition: {
+                  strokeDashoffset: { duration: 1.53, ease: ORBIT_EASE },
+                  opacity: { duration: 1.59, times: [0, 0.08, 0.5, 0.9, 1] },
+                },
+              }}
+            />
 
-          {/* Layer 3: Soft glowing head smudge (zero sharp/crisp edges) — 2 full revolutions */}
-          <motion.path
-            d={WAX_SEAL_EDGE_PATH}
-            pathLength={100}
-            stroke="#FFF7D4"
-            strokeWidth="13"
-            strokeLinecap="round"
-            strokeDasharray="11 89"
-            filter={`url(#${smudgeSoftId})`}
-            initial={{ strokeDashoffset: 100, opacity: 0 }}
-            animate={{
-              strokeDashoffset: -100,
-              opacity: [0, 0.9, 1, 1, 0],
-              transition: {
-                strokeDashoffset: { duration: 1.53, ease: ORBIT_EASE },
-                opacity: { duration: 1.59, times: [0, 0.08, 0.5, 0.88, 1] },
-              },
-            }}
-          />
+            {/* Layer 3: Soft glowing head smudge (zero sharp/crisp edges) — 2 full revolutions */}
+            <motion.path
+              d={WAX_SEAL_EDGE_PATH}
+              pathLength={100}
+              stroke="#FFF7D4"
+              strokeWidth="13"
+              strokeLinecap="round"
+              strokeDasharray="11 89"
+              initial={{ strokeDashoffset: 100, opacity: 0 }}
+              animate={{
+                strokeDashoffset: -100,
+                opacity: [0, 0.9, 1, 1, 0],
+                transition: {
+                  strokeDashoffset: { duration: 1.53, ease: ORBIT_EASE },
+                  opacity: { duration: 1.59, times: [0, 0.08, 0.5, 0.88, 1] },
+                },
+              }}
+            />
+          </g>
         </g>
 
-        {/* Inner A & S Emblem & Sprigs Molten-Gold Shimmer synchronized to the 2x revolution */}
+        {/* Inner A & S Emblem & Sprigs Molten-Gold Shimmer synchronized to the 2x revolution (single GPU image each) */}
         <motion.g
           initial={{ opacity: 0 }}
           animate={{
-            opacity: [0, 0.25, 0.72, 0.85, 0.28, 0],
+            opacity: [0, 0.25, 0.68, 0.82, 0.24, 0],
             transition: {
               duration: 2.0,
               times: [0, 0.35, 0.72, 0.85, 0.94, 1],
@@ -434,7 +427,10 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
             y="0"
             width="576"
             height="1024"
-            filter={`url(#${richGoldFilterId})`}
+            style={{
+              mixBlendMode: 'screen',
+              filter: 'brightness(1.22) saturate(1.38)',
+            }}
           />
         </motion.g>
 
@@ -457,22 +453,15 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
             width="576"
             height="1024"
             opacity="1"
-            filter={`url(#${shockwaveCrestFilterId})`}
-          />
-          <image
-            href="/images/envelope-emblem-gold.png?v=geo-v1"
-            x="0"
-            y="0"
-            width="576"
-            height="1024"
-            opacity="0.95"
-            filter={`url(#${shockwaveCrestFilterId})`}
-            style={{ mixBlendMode: 'screen' }}
+            style={{
+              mixBlendMode: 'screen',
+              filter: 'brightness(1.42) saturate(1.52)',
+            }}
           />
         </motion.g>
 
         {/* =================================================================
-            ACT 2 (1.52s - 3.95s): TRAVELING-BAND GOLDEN SHOCKWAVE
+            ACT 2 (1.52s - 3.95s): TRAVELING-BAND GOLDEN SHOCKWAVE (GPU-ONLY)
            ================================================================= */}
         {/* Whisper-soft warm afterglow left behind the passing wave */}
         <g mask={`url(#${subtleWakeMaskId})`}>
@@ -482,12 +471,15 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
             y="0"
             width="576"
             height="1024"
-            opacity="0.24"
-            filter={`url(#${richGoldFilterId})`}
+            opacity="0.28"
+            style={{
+              mixBlendMode: 'screen',
+              filter: 'saturate(1.32)',
+            }}
           />
         </g>
 
-        {/* Bright molten-gold geometric lattice layers revealed ONLY inside the moving ring band */}
+        {/* Bright molten-gold geometric lattice revealed ONLY inside the GPU-scaled ring band */}
         <g mask={`url(#${waveBandMaskId})`}>
           <image
             href="/images/envelope-floral-gold.png?v=geo-v1"
@@ -496,21 +488,14 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
             width="576"
             height="1024"
             opacity="1"
-            filter={`url(#${shockwaveCrestFilterId})`}
-          />
-          <image
-            href="/images/envelope-floral-gold.png?v=geo-v1"
-            x="0"
-            y="0"
-            width="576"
-            height="1024"
-            opacity="0.92"
-            filter={`url(#${shockwaveCrestFilterId})`}
-            style={{ mixBlendMode: 'screen' }}
+            style={{
+              mixBlendMode: 'screen',
+              filter: 'brightness(1.42) saturate(1.5)',
+            }}
           />
         </g>
 
-        {/* Precision golden light tracers following the exact X-fold seams, bands, cartouche & borders */}
+        {/* Precision golden light tracers using layered translucent vector strokes (zero SVG blurs) */}
         <g style={{ mixBlendMode: 'screen' }}>
           {/* 1. Primary 4 Diagonal X-Fold Opening Seams (launching off medallion rim at 1.52s) */}
           {DIAGONAL_SEAM_PATHS.map((seam) => (
@@ -520,13 +505,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 <motion.path
                   d={seam.d}
                   stroke="#FFE896"
-                  strokeWidth="5"
+                  strokeWidth="6"
+                  strokeOpacity="0.45"
                   strokeLinecap="round"
-                  filter={`url(#${smudgeSoftId})`}
                   initial={{ pathLength: 0, opacity: 0 }}
                   animate={{
                     pathLength: 1,
-                    opacity: [0, 0.48, 0.42, 0.25],
+                    opacity: [0, 0.72, 0.62, 0.35],
                     transition: {
                       pathLength: { delay: 1.58, duration: 1.48, ease: WAVE_EASE },
                       opacity: {
@@ -540,19 +525,19 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 />
               )}
 
-              {/* Wide smudged golden aura */}
+              {/* Wide soft golden outer halo */}
               <motion.path
                 d={seam.d}
                 pathLength={100}
                 stroke="#F5CC5C"
-                strokeWidth="16"
+                strokeWidth="15"
+                strokeOpacity="0.24"
                 strokeLinecap="round"
                 strokeDasharray="34 120"
-                filter={`url(#${smudgeWideId})`}
                 initial={{ strokeDashoffset: 34, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -104,
-                  opacity: [0, 0.72, 0.82, 0],
+                  opacity: [0, 0.9, 1, 0],
                   transition: {
                     strokeDashoffset: { delay: 1.52, duration: 1.55, ease: WAVE_EASE },
                     opacity: { delay: 1.52, duration: 1.55, times: [0, 0.12, 0.82, 1] },
@@ -566,13 +551,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFE99E"
                 strokeWidth="6.5"
+                strokeOpacity="0.58"
                 strokeLinecap="round"
                 strokeDasharray="24 120"
-                filter={`url(#${smudgeSoftId})`}
                 initial={{ strokeDashoffset: 24, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -104,
-                  opacity: [0, 0.92, 0.95, 0],
+                  opacity: [0, 0.95, 1, 0],
                   transition: {
                     strokeDashoffset: { delay: 1.52, duration: 1.55, ease: WAVE_EASE },
                     opacity: { delay: 1.52, duration: 1.55, times: [0, 0.1, 0.85, 1] },
@@ -586,9 +571,9 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFFDF0"
                 strokeWidth="2.8"
+                strokeOpacity="0.95"
                 strokeLinecap="round"
                 strokeDasharray="11 120"
-                filter={`url(#${glowFilterId})`}
                 initial={{ strokeDashoffset: 11, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -104,
@@ -610,13 +595,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFE99E"
                 strokeWidth="10"
+                strokeOpacity="0.28"
                 strokeLinecap="round"
                 strokeDasharray="28 120"
-                filter={`url(#${smudgeSoftId})`}
                 initial={{ strokeDashoffset: 28, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -105,
-                  opacity: [0, 0.85, 0],
+                  opacity: [0, 0.95, 0],
                   transition: {
                     strokeDashoffset: { delay: 2.08, duration: 0.95, ease: WAVE_EASE },
                     opacity: { delay: 2.08, duration: 0.95, times: [0, 0.2, 1] },
@@ -628,13 +613,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFFDF0"
                 strokeWidth="2.5"
+                strokeOpacity="0.95"
                 strokeLinecap="round"
                 strokeDasharray="14 120"
-                filter={`url(#${glowFilterId})`}
                 initial={{ strokeDashoffset: 14, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -105,
-                  opacity: [0, 0.85, 0],
+                  opacity: [0, 0.95, 0],
                   transition: {
                     strokeDashoffset: { delay: 2.08, duration: 0.95, ease: WAVE_EASE },
                     opacity: { delay: 2.08, duration: 0.95, times: [0, 0.2, 1] },
@@ -652,13 +637,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFE99E"
                 strokeWidth="10"
+                strokeOpacity="0.28"
                 strokeLinecap="round"
                 strokeDasharray="28 120"
-                filter={`url(#${smudgeSoftId})`}
                 initial={{ strokeDashoffset: 28, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -105,
-                  opacity: [0, 0.85, 0],
+                  opacity: [0, 0.95, 0],
                   transition: {
                     strokeDashoffset: { delay: 2.42, duration: 1.05, ease: WAVE_EASE },
                     opacity: { delay: 2.42, duration: 1.05, times: [0, 0.22, 1] },
@@ -670,13 +655,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFFDF0"
                 strokeWidth="2.5"
+                strokeOpacity="0.95"
                 strokeLinecap="round"
                 strokeDasharray="14 120"
-                filter={`url(#${glowFilterId})`}
                 initial={{ strokeDashoffset: 14, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -105,
-                  opacity: [0, 0.85, 0],
+                  opacity: [0, 0.95, 0],
                   transition: {
                     strokeDashoffset: { delay: 2.42, duration: 1.05, ease: WAVE_EASE },
                     opacity: { delay: 2.42, duration: 1.05, times: [0, 0.22, 1] },
@@ -694,13 +679,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFE99E"
                 strokeWidth="10"
+                strokeOpacity="0.28"
                 strokeLinecap="round"
                 strokeDasharray="28 120"
-                filter={`url(#${smudgeSoftId})`}
                 initial={{ strokeDashoffset: 28, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -105,
-                  opacity: [0, 0.85, 0],
+                  opacity: [0, 0.95, 0],
                   transition: {
                     strokeDashoffset: { delay: 2.75, duration: 1.05, ease: WAVE_EASE },
                     opacity: { delay: 2.75, duration: 1.05, times: [0, 0.22, 1] },
@@ -712,13 +697,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFFDF0"
                 strokeWidth="2.5"
+                strokeOpacity="0.95"
                 strokeLinecap="round"
                 strokeDasharray="14 120"
-                filter={`url(#${glowFilterId})`}
                 initial={{ strokeDashoffset: 14, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -105,
-                  opacity: [0, 0.85, 0],
+                  opacity: [0, 0.95, 0],
                   transition: {
                     strokeDashoffset: { delay: 2.75, duration: 1.05, ease: WAVE_EASE },
                     opacity: { delay: 2.75, duration: 1.05, times: [0, 0.22, 1] },
@@ -736,13 +721,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFE99E"
                 strokeWidth="10"
+                strokeOpacity="0.28"
                 strokeLinecap="round"
                 strokeDasharray="28 120"
-                filter={`url(#${smudgeSoftId})`}
                 initial={{ strokeDashoffset: 28, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -105,
-                  opacity: [0, 0.85, 0],
+                  opacity: [0, 0.95, 0],
                   transition: {
                     strokeDashoffset: { delay: 2.85, duration: 1.05, ease: WAVE_EASE },
                     opacity: { delay: 2.85, duration: 1.05, times: [0, 0.22, 1] },
@@ -754,13 +739,13 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
                 pathLength={100}
                 stroke="#FFFDF0"
                 strokeWidth="2.5"
+                strokeOpacity="0.95"
                 strokeLinecap="round"
                 strokeDasharray="14 120"
-                filter={`url(#${glowFilterId})`}
                 initial={{ strokeDashoffset: 14, opacity: 0 }}
                 animate={{
                   strokeDashoffset: -105,
-                  opacity: [0, 0.85, 0],
+                  opacity: [0, 0.95, 0],
                   transition: {
                     strokeDashoffset: { delay: 2.85, duration: 1.05, ease: WAVE_EASE },
                     opacity: { delay: 2.85, duration: 1.05, times: [0, 0.22, 1] },
@@ -771,7 +756,7 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
           ))}
         </g>
 
-        {/* Starlight glints blooming & gently fading as the moving wave band passes each flower */}
+        {/* Starlight glints using shared radial-gradient halos (zero per-sparkle SVG blurs) */}
         {STAGED_FLORAL_SPARKLES.map((sparkle) => (
           <motion.g
             key={sparkle.id}
@@ -789,10 +774,10 @@ export function GoldenFloralLightFlow({ phase }: GoldenFloralLightFlowProps) {
             }}
           >
             <g transform={`scale(${sparkle.size / 24})`}>
+              <circle cx="0" cy="0" r="13" fill={`url(#${sparkleHaloGradId})`} />
               <path
                 d="M0 -11 L2.4 -2.4 L11 0 L2.4 2.4 L0 11 L-2.4 2.4 L-11 0 L-2.4 -2.4 Z"
                 fill="#FFFDF2"
-                filter={`url(#${glowFilterId})`}
               />
               <circle cx="0" cy="0" r="2.3" fill="#F2CE68" />
             </g>
