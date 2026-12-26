@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { useViewportVideo } from '../hooks/useViewportVideo';
 import { INVITATION_DATA } from '../utils/calendar';
@@ -117,6 +117,7 @@ function AnimatedHeroName({
 
 export function HeroSection({ isRevealed }: HeroSectionProps) {
   const hasResetOnRevealRef = useRef(false);
+  const [hasScrolled, setHasScrolled] = useState(false);
   const shouldReduceMotion = Boolean(useReducedMotion());
   const isIOSWebKit = useMemo(() => detectIOSWebKit(), []);
   const filterUid = useId().replace(/:/g, '');
@@ -128,6 +129,35 @@ export function HeroSection({ isRevealed }: HeroSectionProps) {
       enabled: isRevealed,
       shouldReduceMotion,
     });
+
+  useEffect(() => {
+    if (!isRevealed || hasScrolled) return;
+
+    const handleScroll = () => {
+      if (window.scrollY > 40) {
+        setHasScrolled(true);
+      }
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [isRevealed, hasScrolled]);
+
+  const handleScrollDown = () => {
+    setHasScrolled(true);
+    const behavior: ScrollBehavior = shouldReduceMotion ? 'auto' : 'smooth';
+    const countdownSection = document.querySelector(
+      'section[aria-label="Countdown to the Nikah Ceremony"]'
+    );
+    if (countdownSection) {
+      countdownSection.scrollIntoView({ behavior, block: 'start' });
+    } else {
+      window.scrollBy({ top: window.innerHeight, behavior });
+    }
+  };
 
   useEffect(() => {
     const video = foregroundVideoRef.current;
@@ -380,7 +410,7 @@ export function HeroSection({ isRevealed }: HeroSectionProps) {
             className="font-serif-editorial italic font-medium hero-name-glow tracking-[0.03em] leading-snug text-[#5C4424] mt-2 sm:mt-2.5 max-w-[235px] sm:max-w-[285px] select-none"
             style={{ fontSize: 'clamp(0.84rem, 2.9vw, 0.96rem)' }}
           >
-            Taj family invite you to witness their Nikah
+            <strong className="font-bold">Taj family</strong> invite you to witness their Nikah
           </motion.p>
 
           <motion.div
@@ -428,6 +458,109 @@ export function HeroSection({ isRevealed }: HeroSectionProps) {
             </p>
           </motion.div>
         </div>
+
+        {/* Translucent Animated Hand Scroll Indicator (disappears permanently once scrolled) */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={
+            isRevealed && !hasScrolled
+              ? {
+                  opacity: 1,
+                  y: 0,
+                  transition: {
+                    delay: shouldReduceMotion ? 0.1 : 2.65,
+                    duration: shouldReduceMotion ? 0.25 : 0.65,
+                    ease: LUXURY_EASE,
+                  },
+                }
+              : {
+                  opacity: 0,
+                  y: 8,
+                  transition: {
+                    delay: 0,
+                    duration: 0.35,
+                    ease: LUXURY_EASE,
+                  },
+                }
+          }
+          className={`absolute bottom-[4.8%] sm:bottom-[4.5%] left-1/2 -translate-x-1/2 z-30 ${
+            isRevealed && !hasScrolled ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={handleScrollDown}
+            tabIndex={isRevealed && !hasScrolled ? 0 : -1}
+            aria-label="Scroll down to Countdown section"
+            className="flex flex-col items-center gap-1 rounded-full border border-white/60 ring-1 ring-[#C89F45]/35 bg-white/35 backdrop-blur-[4px] px-4 py-2 shadow-[0_8px_24px_-8px_rgba(120,86,28,0.28)] touch-manipulation [-webkit-tap-highlight-color:transparent] cursor-pointer transition-opacity duration-300 hover:bg-white/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B38728]"
+          >
+            <motion.div
+              animate={
+                isRevealed && !hasScrolled && !shouldReduceMotion
+                  ? { y: [6, -7, 6], opacity: [0.62, 0.96, 0.62] }
+                  : { y: 0, opacity: 0.85 }
+              }
+              transition={
+                isRevealed && !hasScrolled && !shouldReduceMotion
+                  ? {
+                      duration: 1.55,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }
+                  : { duration: 0.2 }
+              }
+              className="inline-flex items-center justify-center"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 48 56"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-10 w-9 sm:h-11 sm:w-10 drop-shadow-[0_2px_6px_rgba(90,62,20,0.22)]"
+              >
+                {/* Upward swipe chevron above fingertip */}
+                <path
+                  d="M15.5 8 L20.75 3 L26 8"
+                  stroke="#8A5E18"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeOpacity="0.82"
+                />
+                {/* Soft touch-ring halo around fingertip */}
+                <circle
+                  cx="20.75"
+                  cy="14.5"
+                  r="6"
+                  fill="rgba(255, 245, 212, 0.45)"
+                  stroke="#C89F45"
+                  strokeWidth="1.2"
+                  strokeOpacity="0.55"
+                />
+                {/* Translucent pointing hand silhouette */}
+                <path
+                  d="M19 49 C16 45.5 13 41 11 36.5 L9.8 32.5 C9.2 30.2 11.4 28.4 13.4 29.8 L17.5 33.5 V14.5 A3.25 3.25 0 0 1 24 14.5 V26.8 C24.6 23.8 29.3 23.8 29.6 27.2 C30.3 24.5 34.5 24.6 34.6 28.2 C35.4 26 39 26.5 39 30.4 V36.8 C39 42.6 36.2 46.2 33.2 49 Z"
+                  fill="rgba(255, 250, 238, 0.68)"
+                  stroke="#8A5E18"
+                  strokeWidth="1.9"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                {/* Subtle knuckle separation lines */}
+                <path
+                  d="M24 26.8 V31.2 M29.6 27.2 V31.6 M34.6 28.2 V32.4"
+                  stroke="#8A5E18"
+                  strokeWidth="1.4"
+                  strokeLinecap="round"
+                  strokeOpacity="0.6"
+                />
+              </svg>
+            </motion.div>
+            <span className="font-sans-clean text-[0.52rem] sm:text-[0.58rem] font-semibold uppercase tracking-[0.22em] text-[#7D5718]/85 whitespace-nowrap">
+              Scroll
+            </span>
+          </button>
+        </motion.div>
       </div>
     </section>
   );
